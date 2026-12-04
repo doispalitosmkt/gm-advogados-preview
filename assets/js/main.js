@@ -335,22 +335,18 @@
     document.addEventListener('pointerleave', () => cursor.classList.add('is-hidden'));
   }
 
-  /* ---------------- Faixa de áreas (reage à velocidade do scroll) ---------------- */
+  /* ---------------- Faixa de áreas (rolagem contínua e lenta) ---------------- */
   const marquee = $('[data-marquee]');
   if (marquee) {
     const track = $('.marquee__track', marquee);
     track.innerHTML += track.innerHTML;
     if (!reduced) {
-      let x = 0, dir = -1;
-      const base = window.innerWidth < 760 ? 40 : 60; // px/s
+      let x = 0;
+      const speed = window.innerWidth < 760 ? 28 : 40; // px/s
       gsap.ticker.add((time, delta) => {
-        const v = lenis ? lenis.velocity : 0;
-        if (v > 0.5) dir = -1; else if (v < -0.5) dir = 1;
-        const boost = 1 + Math.min(Math.abs(v) * 0.22, 8);
-        x += dir * base * boost * (delta / 1000);
+        x -= speed * (delta / 1000);
         const half = track.scrollWidth / 2;
         if (x <= -half) x += half;
-        if (x > 0) x -= half;
         track.style.transform = `translate3d(${x}px,0,0)`;
       });
     }
